@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import Modal from '../components/Modal.jsx'
 import { getPayments, savePayment, deletePayment, getRentals } from '../lib/notion.js'
-import { activeDays, rentalAccruedValue, rentalPaymentsTotal, rentalOutstandingBalance } from '../lib/finance.js'
+import { activeHours, rentalAccruedValue, rentalPaymentsTotal, rentalOutstandingBalance } from '../lib/finance.js'
 import { useToast } from '../context/ToastContext.jsx'
 
 export default function Payments() {
@@ -50,7 +50,7 @@ export default function Payments() {
   const selectedRental = rentals.find(r => r.id === selectedRentalId)
 
   const totalPaid = selectedRental ? rentalPaymentsTotal(selectedRental.id, payments) : 0
-  const daysElapsed = selectedRental ? activeDays(selectedRental.startDate) : 0
+  const hoursElapsed = selectedRental ? activeHours(selectedRental.startDate) : 0
   const totalAccrued = selectedRental ? rentalAccruedValue(selectedRental) : 0
   const outstanding = selectedRental ? rentalOutstandingBalance(selectedRental, payments) : 0
 
@@ -125,7 +125,7 @@ export default function Payments() {
             <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl p-4">
               <p className="text-sm text-gray-500 dark:text-gray-400">Total Accrued</p>
               <p className="text-2xl font-bold text-gray-900 dark:text-white">ETB {totalAccrued.toLocaleString('en', { minimumFractionDigits: 2 })}</p>
-              <p className="text-xs text-gray-500 dark:text-gray-400">{daysElapsed} days x ETB {selectedRental.dailyRate?.toLocaleString()}/day</p>
+              <p className="text-xs text-gray-500 dark:text-gray-400">{hoursElapsed} hrs x ETB {selectedRental.hourlyRate?.toLocaleString()}/hr</p>
             </div>
             <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl p-4">
               <p className="text-sm text-gray-500 dark:text-gray-400">Total Paid</p>
@@ -158,16 +158,22 @@ export default function Payments() {
                     <tr className="border-b border-gray-200 dark:border-gray-700 text-left text-gray-500 dark:text-gray-400">
                       <th className="px-5 py-3 font-medium">Reference</th>
                       <th className="px-5 py-3 font-medium">Amount</th>
+                      <th className="px-5 py-3 font-medium">Running Total</th>
                       <th className="px-5 py-3 font-medium">Date</th>
                       <th className="px-5 py-3 font-medium">Notes</th>
                       <th className="px-5 py-3 font-medium">Actions</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
-                    {payments.map(p => (
+                    {payments.reduce((acc, p) => {
+                      const runningTotal = (acc.length > 0 ? acc[acc.length - 1].runningTotal : 0) + (Number(p.amount) || 0)
+                      acc.push({ ...p, runningTotal })
+                      return acc
+                    }, []).map(p => (
                       <tr key={p.id} className="text-gray-700 dark:text-gray-300">
                         <td className="px-5 py-3 font-medium text-gray-900 dark:text-white">{p.reference}</td>
                         <td className="px-5 py-3">ETB {p.amount?.toLocaleString('en', { minimumFractionDigits: 2 })}</td>
+                        <td className="px-5 py-3 font-medium text-green-700 dark:text-green-400">ETB {p.runningTotal.toLocaleString('en', { minimumFractionDigits: 2 })}</td>
                         <td className="px-5 py-3">{p.dateReceived ? new Date(p.dateReceived).toLocaleDateString() : '-'}</td>
                         <td className="px-5 py-3">{p.notes}</td>
                         <td className="px-5 py-3">

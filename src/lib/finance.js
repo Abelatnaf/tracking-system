@@ -1,18 +1,18 @@
-const DAY_IN_MS = 24 * 60 * 60 * 1000
+const HOUR_IN_MS = 60 * 60 * 1000
 
-export function activeDays(startDate, endDate = new Date()) {
+export function activeHours(startDate, endDate = new Date()) {
   if (!startDate) return 0
   const start = new Date(startDate)
   if (Number.isNaN(start.getTime())) return 0
   const end = endDate instanceof Date ? endDate : new Date(endDate)
   if (Number.isNaN(end.getTime())) return 0
-  return Math.max(1, Math.ceil((end.getTime() - start.getTime()) / DAY_IN_MS))
+  return Math.max(1, Math.ceil((end.getTime() - start.getTime()) / HOUR_IN_MS))
 }
 
 export function rentalAccruedValue(rental, now = new Date()) {
-  const days = activeDays(rental?.startDate, now)
-  const dailyRate = Number(rental?.dailyRate) || 0
-  return days * dailyRate
+  const hours = activeHours(rental?.startDate, now)
+  const hourlyRate = Number(rental?.hourlyRate) || 0
+  return hours * hourlyRate
 }
 
 export function rentalPaymentsTotal(rentalId, payments = []) {

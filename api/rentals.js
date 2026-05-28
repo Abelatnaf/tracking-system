@@ -30,7 +30,7 @@ export default async function handler(req, res) {
             clientName,
             startDate: page.properties['Start Date']?.date?.start || '',
             expectedEndDate: page.properties['Expected End Date']?.date?.start || '',
-            dailyRate: page.properties['Daily Rate']?.number || 0,
+            hourlyRate: page.properties['Hourly Rate']?.number || 0,
             status: page.properties.Status?.select?.name || 'Active',
             notes: plainTextFromRichText(page.properties.Notes),
           }
@@ -40,7 +40,7 @@ export default async function handler(req, res) {
     }
 
     if (req.method === 'POST') {
-      const { id, action, machineId, rentalId, clientId, startDate, expectedEndDate, dailyRate, notes } = req.body || {}
+      const { id, action, machineId, rentalId, clientId, startDate, expectedEndDate, hourlyRate, notes } = req.body || {}
 
       if (action === 'complete') {
         if (!id) return res.status(400).json({ error: 'Rental id is required to complete a rental' })
@@ -57,12 +57,12 @@ export default async function handler(req, res) {
         return res.status(200).json({ ok: true })
       }
 
-      const normalizedDailyRate = Number.isFinite(Number(dailyRate)) ? Number(dailyRate) : 0
+      const normalizedHourlyRate = Number.isFinite(Number(hourlyRate)) ? Number(hourlyRate) : 0
       const properties = {
         'Rental ID': { title: [{ text: { content: rentalId || '' } }] },
         Machine: { relation: machineId ? [{ id: machineId }] : [] },
         Client: { relation: clientId ? [{ id: clientId }] : [] },
-        'Daily Rate': { number: normalizedDailyRate },
+        'Hourly Rate': { number: normalizedHourlyRate },
         Status: { select: { name: 'Active' } },
         Notes: { rich_text: [{ text: { content: notes || '' } }] },
       }

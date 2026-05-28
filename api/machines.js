@@ -17,13 +17,14 @@ export default async function handler(req, res) {
         model: plainTextFromRichText(page.properties.Model),
         year: page.properties.Year?.number || null,
         status: page.properties.Status?.select?.name || 'Available',
+        lastServiceDate: page.properties['Last Service Date']?.date?.start || '',
         notes: plainTextFromRichText(page.properties.Notes),
       }))
       return res.status(200).json({ data })
     }
 
     if (req.method === 'POST') {
-      const { id, name, model, year, status, notes } = req.body
+      const { id, name, model, year, status, lastServiceDate, notes } = req.body
 
       const properties = {
         Name: { title: [{ text: { content: name || '' } }] },
@@ -32,6 +33,8 @@ export default async function handler(req, res) {
         Notes: { rich_text: [{ text: { content: notes || '' } }] },
       }
       if (year) properties.Year = { number: year }
+      if (lastServiceDate) properties['Last Service Date'] = { date: { start: lastServiceDate } }
+      else properties['Last Service Date'] = { date: null }
 
       if (id) {
         await notion.pages.update({ page_id: id, properties })

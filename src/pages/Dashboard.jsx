@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import SummaryCard from '../components/SummaryCard.jsx'
 import StatusBadge from '../components/StatusBadge.jsx'
 import { getMachines, getRentals, getPayments } from '../lib/notion.js'
-import { activeDays, totalOutstandingBalance } from '../lib/finance.js'
+import { activeHours, totalOutstandingBalance } from '../lib/finance.js'
 
 export default function Dashboard() {
   const [machines, setMachines] = useState([])
@@ -60,19 +60,19 @@ export default function Dashboard() {
                   <th className="px-5 py-3 font-medium">Machine</th>
                   <th className="px-5 py-3 font-medium">Client</th>
                   <th className="px-5 py-3 font-medium">Start Date</th>
-                  <th className="px-5 py-3 font-medium">Days Elapsed</th>
+                  <th className="px-5 py-3 font-medium">Hours Elapsed</th>
                   <th className="px-5 py-3 font-medium">Status</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
                 {activeRentals.map(rental => {
-                  const days = activeDays(rental.startDate)
+                  const hours = activeHours(rental.startDate)
                   return (
                     <tr key={rental.id} className="text-gray-700 dark:text-gray-300">
                       <td className="px-5 py-3 font-medium text-gray-900 dark:text-white">{rental.machineName}</td>
                       <td className="px-5 py-3">{rental.clientName}</td>
                       <td className="px-5 py-3">{new Date(rental.startDate).toLocaleDateString()}</td>
-                      <td className="px-5 py-3">{days} day{days !== 1 ? 's' : ''}</td>
+                      <td className="px-5 py-3">{hours} hr{hours !== 1 ? 's' : ''}</td>
                       <td className="px-5 py-3"><StatusBadge status={rental.status} /></td>
                     </tr>
                   )

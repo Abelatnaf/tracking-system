@@ -5,7 +5,7 @@ import StatusBadge from '../components/StatusBadge.jsx'
 import { getMachines, saveMachine, deleteMachine } from '../lib/notion.js'
 import { useToast } from '../context/ToastContext.jsx'
 
-const emptyMachine = { name: '', model: '', year: '', status: 'Available', notes: '' }
+const emptyMachine = { name: '', model: '', year: '', status: 'Available', lastServiceDate: '', notes: '' }
 
 export default function Machines() {
   const toast = useToast()
@@ -23,12 +23,13 @@ export default function Machines() {
       .finally(() => setLoading(false))
   }
 
-  useEffect(() => {
-    load()
-  }, [])
+  useEffect(() => { load() }, [])
 
   const openNew = () => { setForm(emptyMachine); setModal(true) }
-  const openEdit = (m) => { setForm({ id: m.id, name: m.name, model: m.model, year: m.year, status: m.status, notes: m.notes }); setModal(true) }
+  const openEdit = (m) => {
+    setForm({ id: m.id, name: m.name, model: m.model, year: m.year, status: m.status, lastServiceDate: m.lastServiceDate, notes: m.notes })
+    setModal(true)
+  }
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -81,6 +82,7 @@ export default function Machines() {
                   <th className="px-5 py-3 font-medium">Model</th>
                   <th className="px-5 py-3 font-medium">Year</th>
                   <th className="px-5 py-3 font-medium">Status</th>
+                  <th className="px-5 py-3 font-medium">Last Service Date</th>
                   <th className="px-5 py-3 font-medium">Notes</th>
                   <th className="px-5 py-3 font-medium">Actions</th>
                 </tr>
@@ -92,15 +94,12 @@ export default function Machines() {
                     <td className="px-5 py-3">{m.model}</td>
                     <td className="px-5 py-3">{m.year}</td>
                     <td className="px-5 py-3"><StatusBadge status={m.status} /></td>
+                    <td className="px-5 py-3">{m.lastServiceDate ? new Date(m.lastServiceDate).toLocaleDateString() : '—'}</td>
                     <td className="px-5 py-3 max-w-[200px] truncate">{m.notes}</td>
                     <td className="px-5 py-3">
                       <div className="flex gap-2">
-                        <button onClick={() => openEdit(m)} className="text-amber-600 dark:text-amber-400 hover:underline text-sm font-medium">
-                          Edit
-                        </button>
-                        <button onClick={() => handleDelete(m)} className="text-red-600 dark:text-red-400 hover:underline text-sm font-medium">
-                          Delete
-                        </button>
+                        <button onClick={() => openEdit(m)} className="text-amber-600 dark:text-amber-400 hover:underline text-sm font-medium">Edit</button>
+                        <button onClick={() => handleDelete(m)} className="text-red-600 dark:text-red-400 hover:underline text-sm font-medium">Delete</button>
                       </div>
                     </td>
                   </tr>
@@ -128,6 +127,7 @@ export default function Machines() {
               <option>Under Maintenance</option>
             </select>
           </div>
+          <Field label="Last Service Date" type="date" value={form.lastServiceDate} onChange={v => setForm(f => ({ ...f, lastServiceDate: v }))} />
           <Field label="Notes" value={form.notes} onChange={v => setForm(f => ({ ...f, notes: v }))} />
           <div className="flex justify-end gap-3 pt-2">
             <button type="button" onClick={() => setModal(false)} className="px-4 py-2 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">Cancel</button>
